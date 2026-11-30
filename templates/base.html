@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NetGuard{% endblock %} · NetGuard</title>
+  <meta name="description" content="NetGuard – monitorim i internetit dhe pajisjeve për biznese të vogla në Kosovë (prototip).">
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/ibm-plex-sans-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/ibm-plex-sans-600.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {# Banner i detyrueshëm: të dhënat janë të simuluara #}
+  {% block banner %}
+  <div class="demo-banner"><span class="tag">DEMO</span> Prototip demonstrues – të dhënat janë të simuluara.</div>
+  {% endblock %}
+
+  {% block layout %}{% endblock %}
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  <script>window.NG_ICONS = "{{ url_for('static', filename='img/icons.svg') }}";</script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

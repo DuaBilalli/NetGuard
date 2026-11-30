@@ -1,0 +1,50 @@
+{# Makro të ripërdorshme. Importohen me: {% from "_macros.html" import ... with context %} #}
+
+{# Mockup i telefonit me bisedën Viber të NetGuard.
+   messages: lista me {kind: critical|warning|ok, text, time, date} #}
+{% macro phone(messages, day_label='Sot') %}
+{% set tags = {
+  'critical': ('alert-triangle', 'Kritike'),
+  'warning': ('alert-triangle', 'Paralajmërim'),
+  'ok': ('check-circle', 'Zgjidhur'),
+} %}
+<div class="phone">
+  <div class="phone-notch"></div>
+  <div class="phone-screen">
+    <div class="phone-status"><span>9:41</span><span>{{ icon('wifi') }} {{ icon('battery') }}</span></div>
+    <div class="viber-header">
+      {{ icon('chevron-left') }}
+      <div class="viber-avatar"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt=""></div>
+      <div>
+        <div class="viber-name">NetGuard</div>
+        <div class="viber-sub">Llogari biznesi · lajmërime automatike</div>
+      </div>
+    </div>
+    <div class="viber-chat">
+      {% set ns = namespace(day=None) %}
+      {% for m in messages %}
+        {% set d = m.date or day_label %}
+        {% if d != ns.day %}<div class="viber-day">{{ d }}</div>{% set ns.day = d %}{% endif %}
+        {% set tag = tags.get(m.kind, tags['warning']) %}
+        <div class="bubble {{ m.kind }}">
+          <div class="bubble-tag">{{ icon(tag[0]) }} {{ tag[1] }}</div>
+          {{ m.text }}
+          <span class="bubble-time">{{ m.time }} {{ icon('check-check') }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="viber-input">Shkruaj një mesazh…</div>
+  </div>
+</div>
+{% endmacro %}
+
+{# Etiketa me ngjyrë për shkakun (rrymë / ISP / pajisje) #}
+{% macro cause_badge(a) %}
+<span class="badge cause-{{ a.cause }}">{{ icon(a.cause_icon) }} {{ a.cause_label }}</span>
+{% endmacro %}
+
+{# Etiketa e statusit të lajmërimit #}
+{% macro alert_status(a) %}
+{% if a.active %}<span class="badge badge-{{ a.severity }}"><span class="status-dot"></span>Aktiv</span>
+{% else %}<span class="badge badge-ok">{{ icon('check') }} Zgjidhur {{ a.end_hhmm }}</span>{% endif %}
+{% endmacro %}

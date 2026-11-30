@@ -1,0 +1,101 @@
+{% extends "app.html" %}
+{% from "_macros.html" import phone, cause_badge, alert_status with context %}
+{% block title %}Lajmërimet{% endblock %}
+{% block crumb %}Lajmërimet{% endblock %}
+
+{% block content %}
+{% set L = status.location %}
+<div class="page-head">
+  <div>
+    <h1>Lajmërimet</h1>
+    <p>Çdo ndërprerje regjistrohet automatikisht me kohën, pajisjen, shkakun dhe kohëzgjatjen.</p>
+  </div>
+  <div class="segmented">
+    <a href="{{ url_for('alerts', lokacioni=L.id) }}" class="{{ '' if show_all else 'active' }}">{{ icon('map-pin') }} {{ L.name }}</a>
+    <a href="{{ url_for('alerts', lokacioni=L.id, te_gjitha=1) }}" class="{{ 'active' if show_all }}">{{ icon('layers') }} Të gjitha lokacionet</a>
+  </div>
+</div>
+
+{% set active = alerts | selectattr('active') | list %}
+<div class="grid stat-row">
+  <div class="card stat"><span>{{ icon('bell') }} Gjithsej (30 ditë)</span><b class="num">{{ alerts|length }}</b></div>
+  <div class="card stat"><span>{{ icon('alert-triangle') }} Aktive tani</span><b class="num" style="color:{{ 'var(--bad)' if active else 'var(--ok)' }}">{{ active|length }}</b></div>
+  <div class="card stat"><span>{{ icon('zap') }} Rrymë</span><b class="num">{{ alerts | selectattr('cause', 'equalto', 'rryme') | list | length }}</b></div>
+  <div class="card stat"><span>{{ icon('globe') }} ISP</span><b class="num">{{ alerts | selectattr('cause', 'equalto', 'isp') | list | length }}</b></div>
+  <div class="card stat"><span>{{ icon('wrench') }} Pajisje</span><b class="num">{{ alerts | selectattr('cause', 'equalto', 'pajisje') | list | length }}</b></div>
+</div>
+
+<div class="grid alerts-layout">
+  <div class="card">
+    <div class="toolbar">
+      <div class="segmented" role="tablist">
+        <button class="active" data-filter="all">Të gjitha</button>
+        <button data-filter="rryme">{{ icon('zap') }} Rrymë</button>
+        <button data-filter="isp">{{ icon('globe') }} ISP</button>
+        <button data-filter="pajisje">{{ icon('wrench') }} Pajisje</button>
+        <button data-filter="active">{{ icon('alert-triangle') }} Aktive</button>
+      </div>
+      <span class="small muted" id="row-count">{{ alerts|length }} rreshta</span>
+    </div>
+    <div class="table-wrap">
+      <table class="table" id="alerts-table">
+        <thead>
+          <tr>
+            <th>Koha</th>
+            {% if show_all %}<th>Lokacioni</th>{% endif %}
+            <th>Pajisja</th>
+            <th>Shkaku</th>
+            <th>Kohëzgjatja</th>
+            <th>Statusi</th>
+            <th>Kanali</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in alerts %}
+          <tr data-cause="{{ a.cause }}" data-active="{{ 1 if a.active else 0 }}" class="{{ 'row-active' if a.active }}" title="{{ a.message }}">
+            <td class="when">{{ a.start_full }}</td>
+            {% if show_all %}<td class="small">{{ a.location }}</td>{% endif %}
+            <td><b>{{ a.device }}</b><div class="sub">{{ a.title }}</div></td>
+            <td>{{ cause_badge(a) }}</td>
+            <td class="nowrap num">{{ a.duration }}</td>
+            <td>{{ alert_status(a) }}</td>
+            <td class="small nowrap">{{ a.channel }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="muted">Nuk ka lajmërime.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <aside class="phone-side">
+    {{ phone(feed) }}
+    <p class="phone-caption">Kështu i sheh pronari i {{ L.name }} lajmërimet në Viber. Mesazhet janë të simuluara dhe nuk dërgohen.</p>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Filtrimi i tabelës sipas shkakut ose statusit (vetëm në shfletues)
+  const rows = [...document.querySelectorAll("#alerts-table tbody tr[data-cause]")];
+  document.querySelectorAll("[data-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const f = btn.dataset.filter;
+      let shown = 0;
+      rows.forEach((row) => {
+        const show = f === "all" || (f === "active" ? row.dataset.active === "1" : row.dataset.cause === f);
+        row.classList.toggle("hidden", !show);
+        if (show) shown++;
+      });
+      document.getElementById("row-count").textContent = `${shown} rreshta`;
+    });
+  });
+  // Biseda Viber fillon nga mesazhi më i ri (poshtë)
+  const chat = document.querySelector(".viber-chat");
+  if (chat) chat.scrollTop = chat.scrollHeight;
+</script>
+{% endblock %}

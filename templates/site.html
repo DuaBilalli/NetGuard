@@ -1,0 +1,49 @@
+{# Struktura për faqet publike (Ballina, Paketat): navigim sipër + footer #}
+{% extends "base.html" %}
+
+{% block layout %}
+<header class="site-nav">
+  <div class="container site-nav-inner">
+    <a class="brand" href="{{ url_for('index') }}">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt=""> NetGuard
+    </a>
+    <button class="nav-toggle" data-toggle=".site-links" aria-label="Hap menynë">{{ icon('menu') }}</button>
+    <nav class="site-links">
+      <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Ballina</a>
+      <a href="{{ url_for('index') }}#si-funksionon">Si funksionon</a>
+      <a href="{{ url_for('packages') }}" class="{{ 'active' if request.endpoint == 'packages' }}">Paketat</a>
+      <a href="{{ url_for('locations') }}">Shumë lokacione</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('dashboard') }}">Shiko demo {{ icon('arrow-right') }}</a>
+    </nav>
+  </div>
+</header>
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt=""> NetGuard</div>
+        <p>Monitorim i internetit dhe i pajisjeve për biznese të vogla në Kosovë – me lajmërim të menjëhershëm në Viber/SMS dhe diagnozë të shkakut.</p>
+      </div>
+      <div>
+        <h4>Projekti</h4>
+        <ul>
+          <li>Lënda: Ndërmarrësia dhe Inovacioni</li>
+          <li>FIEK, Universiteti i Prishtinës</li>
+          <li>Plan biznesi, 2026</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Ekipi</h4>
+        <ul>{% for name in team %}<li>{{ name }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="disclaimer">{{ icon('info') }} Prototip demonstrues – të dhënat janë të simuluara.</span>
+      <span>© 2026 NetGuard</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}

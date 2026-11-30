@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% set r = report %}
+  <title>Raport për ISP-në – {{ r.location.name }} – {{ r.period }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+  <style>
+    /* Faqe e thjeshtë A4, e optimizuar për "Ruaj si PDF" nga shfletuesi */
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("{{ url_for('static', filename='fonts/ibm-plex-sans-400.woff2') }}") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 600; src: url("{{ url_for('static', filename='fonts/ibm-plex-sans-600.woff2') }}") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 700; src: url("{{ url_for('static', filename='fonts/ibm-plex-sans-700.woff2') }}") format("woff2"); }
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; }
+    body { font-family: "IBM Plex Sans", "Segoe UI", system-ui, Arial, sans-serif; color: #0f172a; margin: 0; background: #e2e8f0; font-size: 13px; line-height: 1.5; }
+    .sheet { background: #fff; width: 210mm; min-height: 297mm; margin: 24px auto; padding: 18mm 16mm; box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+    .toolbar { text-align: center; padding: 16px; }
+    .toolbar button, .toolbar a { font: inherit; font-size: 14px; padding: 10px 18px; border-radius: 10px; border: 0; background: #2350c8; color: #fff; cursor: pointer; text-decoration: none; margin: 0 4px; }
+    .toolbar a { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #2350c8; padding-bottom: 14px; margin-bottom: 20px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; }
+    .logo img { width: 40px; }
+    .doc-meta { text-align: right; font-size: 12px; color: #475569; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    h2 { font-size: 14px; margin: 22px 0 8px; text-transform: uppercase; letter-spacing: .05em; color: #2350c8; }
+    .info { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }
+    .info b { display: inline-block; min-width: 120px; color: #475569; font-weight: 600; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .kpi { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; }
+    .kpi span { font-size: 11px; color: #64748b; display: block; }
+    .kpi strong { font-size: 18px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f1f5f9; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #475569; }
+    tfoot td { font-weight: 700; border-top: 2px solid #0f172a; }
+    .note { margin-top: 18px; padding: 12px 14px; border-left: 4px solid #2350c8; background: #f8fafc; }
+    .sign { display: flex; justify-content: space-between; margin-top: 40px; }
+    .sign div { width: 40%; border-top: 1px solid #94a3b8; padding-top: 6px; font-size: 12px; color: #475569; }
+    .disclaimer { margin-top: 30px; text-align: center; font-size: 11px; color: #92400e; background: #fef9c3; padding: 6px; border-radius: 6px; }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .sheet { box-shadow: none; margin: 0; padding: 0; width: auto; min-height: 0; }
+      th, .info, .note, .disclaimer { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">Ruaj si PDF / Printo</button>
+    <a href="{{ url_for('report', lokacioni=r.location.id) }}">← Kthehu te raporti</a>
+  </div>
+
+  <div class="sheet">
+    <header>
+      <div class="logo"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt="">NetGuard</div>
+      <div class="doc-meta">
+        Raport nr. NG-{{ r.location.id }}-{{ r.generated_at[3:5] }}{{ r.generated_at[6:10] }}<br>
+        Gjeneruar: {{ r.generated_at }}
+      </div>
+    </header>
+
+    <h1>Raport i ndërprerjeve të shërbimit të internetit</h1>
+    <p style="margin:0 0 14px;color:#475569">Për: Ofruesi i shërbimit të internetit (ISP) – {{ r.location.isp }}</p>
+
+    <div class="info">
+      <div><b>Klienti:</b> {{ r.location.business }}</div>
+      <div><b>Periudha:</b> {{ r.period }}</div>
+      <div><b>Lokacioni:</b> {{ r.location.name }}</div>
+      <div><b>Adresa:</b> {{ r.location.address }}</div>
+      <div><b>Plani i kontraktuar:</b> {{ r.location.plan_down|int }}/{{ r.location.plan_up|int }} Mbps</div>
+      <div><b>Paketa NetGuard:</b> {{ r.location.package }}</div>
+    </div>
+
+    <h2>Përmbledhje</h2>
+    <div class="kpis">
+      <div class="kpi"><span>Ndërprerje nga ISP-ja</span><strong>{{ r.isp_alerts|length }}</strong></div>
+      <div class="kpi"><span>Kohëzgjatja totale (ISP)</span><strong>{{ r.isp_downtime }}</strong></div>
+      <div class="kpi"><span>Uptime i matur</span><strong>{{ '%.2f'|format(r.uptime)|replace('.', ',') }}%</strong></div>
+      <div class="kpi"><span>Ndërprerje nga rryma (përjashtuar)</span><strong>{{ r.counts.rryme }}</strong></div>
+    </div>
+
+    <h2>Lista e ndërprerjeve të atribuara ISP-së</h2>
+    <table>
+      <thead><tr><th>#</th><th>Data</th><th>Fillimi</th><th>Mbarimi</th><th>Kohëzgjatja</th><th>Gjendja e routerit</th></tr></thead>
+      <tbody>
+        {% for a in r.isp_alerts %}
+        <tr>
+          <td>{{ loop.index }}</td><td>{{ a.date }}</td><td>{{ a.start_hhmm }}</td>
+          <td>{{ a.end_hhmm or 'vazhdon' }}</td><td>{{ a.duration }}</td><td>Online – pa sinjal WAN</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">Nuk ka ndërprerje të regjistruara nga ISP-ja në këtë periudhë.</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if r.isp_alerts %}
+      <tfoot><tr><td colspan="4">Gjithsej</td><td colspan="2">{{ r.isp_downtime }}</td></tr></tfoot>
+      {% endif %}
+    </table>
+
+    <div class="note">
+      <b>Metodologjia:</b> Pajisja NetGuard e instaluar te klienti kontrollon çdo disa sekonda routerin,
+      rrjetin lokal dhe lidhjen me internetin. Një ndërprerje i atribuohet ISP-së vetëm kur rryma është
+      prezente, routeri dhe rrjeti lokal punojnë, por nuk ka lidhje me internetin. Ndërprerjet për shkak të
+      rrymës ose të pajisjeve të klientit janë përjashtuar nga kjo listë.
+      <br><br>
+      Kërkojmë verifikimin e këtyre ndërprerjeve dhe, sipas kushteve të kontratës, zgjidhjen e problemit
+      ose kompensimin përkatës.
+    </div>
+
+    <div class="sign">
+      <div>Klienti – {{ r.location.business }}</div>
+      <div>Data</div>
+    </div>
+
+    <div class="disclaimer">Prototip demonstrues – të dhënat janë të simuluara. Ky dokument nuk është raport real.</div>
+  </div>
+
+  {% if auto_print %}
+  <script>window.addEventListener("load", () => setTimeout(() => window.print(), 400));</script>
+  {% endif %}
+</body>
+</html>

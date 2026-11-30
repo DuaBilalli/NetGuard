@@ -1,0 +1,71 @@
+{% extends "site.html" %}
+{% block title %}Paketat{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:56px">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Paketat</span>
+      <h2>Një abonim mujor, pa staf IT dhe pa befasi</h2>
+      <p>Zgjidhni paketën sipas numrit të pajisjeve dhe lokacioneve. Instalimin e pajisjes NetGuard e bën ekipi ynë.</p>
+    </div>
+
+    <div class="grid pricing">
+      {% for p in packages %}
+      <div class="card price-card {{ 'popular' if p.popular }} {{ 'care' if p.care }}">
+        {% if p.popular %}<span class="popular-tag">Më e kërkuara</span>{% endif %}
+        <div class="price-name">{{ p.name }}</div>
+        <div class="price">{{ p.price }} €<small> {{ p.period }}</small></div>
+        <div class="price-meta"><b>{{ p.devices }}</b>Ideale për: {{ p.ideal }}</div>
+        <ul class="features">
+          {% for f in p.features %}<li>{{ icon('check') }}<span>{{ f }}</span></li>{% endfor %}
+        </ul>
+        {% if p.care %}
+          <a href="#" class="btn btn-white btn-block" data-demo-toast="Në versionin real, ky buton hap formularin e kontaktit me ekipin NetGuard.">Na kontaktoni</a>
+        {% else %}
+          <a href="#" class="btn {{ 'btn-primary' if p.popular else 'btn-secondary' }} btn-block" data-demo-toast="Regjistrimi nuk është aktiv në këtë prototip. Paketa e zgjedhur: {{ p.name }}.">Zgjidh {{ p.name }}</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <p class="small muted" style="text-align:center;margin-top:24px">Çmimet janë orientuese, pa TVSH, dhe janë pjesë e planit të biznesit të projektit.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="card">
+      <div class="card-head"><h3>Krahasimi i paketave</h3></div>
+      <div class="table-wrap">
+        <table class="table compare">
+          <thead>
+            <tr><th>Veçoria</th><th>Bazë</th><th>Standard</th><th>Pro</th><th>Care</th></tr>
+          </thead>
+          <tbody>
+            {% set rows = [
+              ('Numri i pajisjeve', ['5', '15', '40', '40+']),
+              ('Monitorim 24/7 i internetit', [1, 1, 1, 1]),
+              ('Lajmërime në Viber dhe SMS', [1, 1, 1, 1]),
+              ('Diagnozë: rrymë / ISP / pajisje', [1, 1, 1, 1]),
+              ('Monitorim i arkës fiskale dhe POS-it', [0, 1, 1, 1]),
+              ('Raport mujor për ISP-në (PDF)', [0, 1, 1, 1]),
+              ('Shumë lokacione', [0, 0, 1, 1]),
+              ('Lajmërime për disa persona', [0, 0, 1, 1]),
+              ('Mbështetje IT nga ekipi ynë', [0, 0, 0, 1]),
+              ('Vizita në terren', [0, 0, 0, 1]),
+            ] %}
+            {% for label, values in rows %}
+            <tr>
+              <td>{{ label }}</td>
+              {% for v in values %}
+                <td>{% if v is string %}<b>{{ v }}</b>{% elif v %}<span style="color:var(--ok)">{{ icon('check') }}</span>{% else %}<span style="color:var(--subtle)">{{ icon('minus') }}</span>{% endif %}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

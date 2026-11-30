@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# NetGuard – databaza demo krijohet automatikisht në nisje
+data/*.db
+data/*.db-journal

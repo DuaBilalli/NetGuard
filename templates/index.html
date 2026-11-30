@@ -1,0 +1,159 @@
+{% extends "site.html" %}
+{% from "_macros.html" import phone with context %}
+{% block title %}Monitorim i internetit për biznese{% endblock %}
+
+{% block content %}
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Monitorim IT për biznese të vogla</span>
+      <h1>Mos e mëso nga klientët që <span>ka rënë interneti.</span></h1>
+      <p class="lead">
+        NetGuard monitoron 24/7 internetin, arkën fiskale, POS-in, printerin dhe kamerat e biznesit tuaj.
+        Kur diçka bie, ju lajmëron menjëherë në Viber ose SMS dhe ju tregon shkakun:
+        rryma, ofruesi i internetit apo pajisja juaj.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('dashboard') }}">Shiko demo {{ icon('arrow-right') }}</a>
+        <a class="btn btn-secondary btn-lg" href="{{ url_for('packages') }}">Paketat nga 15 €/muaj</a>
+      </div>
+      <div class="hero-points">
+        <span>{{ icon('check') }} Lajmërim brenda sekondave</span>
+        <span>{{ icon('check') }} Instalim pa staf IT</span>
+        <span>{{ icon('check') }} Raport mujor për ISP-në</span>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="float-card fc-2">
+        <span class="icon-box ok">{{ icon('router') }}</span>
+        <div><b>Routeri punon</b><span class="muted">Rrjeti lokal në rregull</span></div>
+      </div>
+      <div class="float-card fc-3">
+        <span class="icon-box ok">{{ icon('receipt') }}</span>
+        <div><b>Arka fiskale</b><span class="muted">Online · 4 ms</span></div>
+      </div>
+      <div class="float-card fc-1">
+        <span class="icon-box bad">{{ icon('wifi-off') }}</span>
+        <div><b>Interneti: Offline</b><span class="muted">Shkaku: ISP</span></div>
+      </div>
+      {{ phone([
+        {'kind': 'warning', 'text': 'NetGuard: Kamera 2 është offline në Market Demo (09:12). Interneti punon – kontrolloni kabllon ose rrymën e pajisjes.', 'time': '09:12'},
+        {'kind': 'critical', 'text': 'NetGuard: Ra interneti nga ISP-ja në Market Demo (14:32). Routeri juaj punon në rregull.', 'time': '14:32'},
+        {'kind': 'ok', 'text': 'NetGuard: Interneti u rikthye në Market Demo (14:47). Ndërprerja zgjati 15 min.', 'time': '14:47'},
+      ]) }}
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROBLEMI ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Problemi</span>
+      <h2>Bizneset e vogla varen nga interneti, por nuk kanë staf IT</h2>
+      <p>Arka fiskale, pagesat me kartelë dhe kamerat punojnë vetëm kur punon rrjeti. Kur bie, pronari zakonisht e kupton i fundit.</p>
+    </div>
+    <div class="grid feature-grid">
+      <div class="card feature">
+        <span class="icon-box bad">{{ icon('trending-down') }}</span>
+        <h3>Shitje të humbura</h3>
+        <p>Kur arka fiskale ose POS-i nuk komunikon, kuponët nuk lëshohen dhe klientët nuk mund të paguajnë me kartelë.</p>
+      </div>
+      <div class="card feature">
+        <span class="icon-box bad">{{ icon('help-circle') }}</span>
+        <h3>Shkaku i paqartë</h3>
+        <p>Rryma, ofruesi i internetit apo routeri? Pa të dhëna, humbet kohë me telefonata dhe pritje.</p>
+      </div>
+      <div class="card feature">
+        <span class="icon-box bad">{{ icon('file-text') }}</span>
+        <h3>Asnjë dëshmi për ISP-në</h3>
+        <p>Ndërprerjet nuk regjistrohen askund, prandaj është e vështirë të kërkosh zgjidhje ose kompensim nga ISP-ja.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SI FUNKSIONON ============ -->
+<section class="section section-alt" id="si-funksionon">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Si funksionon</span>
+      <h2>Tre hapa, pa asnjë njohuri teknike</h2>
+    </div>
+    <div class="grid feature-grid">
+      <div class="card feature">
+        <div class="feature-top"><span class="icon-box">{{ icon('package') }}</span><span class="step-num">01</span></div>
+        <h3>Instalojmë pajisjen</h3>
+        <p>Një pajisje e vogël NetGuard lidhet me routerin tuaj. Ekipi ynë e konfiguron për rreth 15 minuta. Ka bateri rezervë dhe lidhje 4G.</p>
+      </div>
+      <div class="card feature">
+        <div class="feature-top"><span class="icon-box">{{ icon('activity') }}</span><span class="step-num">02</span></div>
+        <h3>Monitorim 24/7</h3>
+        <p>Çdo disa sekonda kontrollohen interneti, routeri, arka fiskale, POS-i, printeri, kamerat dhe kompjuteri.</p>
+      </div>
+      <div class="card feature">
+        <div class="feature-top"><span class="icon-box">{{ icon('message') }}</span><span class="step-num">03</span></div>
+        <h3>Lajmërim me shkakun</h3>
+        <p>Kur diçka bie, merrni mesazh në Viber/SMS me shkakun e mundshëm dhe hapin e radhës. Në fund të muajit merrni raportin.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DIAGNOZA ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Diagnoza e shkakut</span>
+      <h2>Jo vetëm “ra interneti”, por edhe pse ra</h2>
+      <p>NetGuard krahason gjendjen e rrymës, të routerit dhe të lidhjes me internetin për të dalluar tre shkaqe.</p>
+    </div>
+    <div class="grid cause-row">
+      <div class="card cause-item rryme">
+        <h3>{{ icon('zap') }} Rrymë</h3>
+        <p>Të gjitha pajisjet fiken në të njëjtin moment. NetGuard kalon në bateri dhe ju lajmëron përmes 4G.</p>
+      </div>
+      <div class="card cause-item isp">
+        <h3>{{ icon('globe') }} Ofruesi i internetit (ISP)</h3>
+        <p>Routeri dhe rrjeti lokal punojnë, por nuk ka lidhje jashtë. Ndërprerja regjistrohet për raportin e ISP-së.</p>
+      </div>
+      <div class="card cause-item pajisje">
+        <h3>{{ icon('wrench') }} Pajisje</h3>
+        <p>Interneti punon, por një pajisje, p.sh. arka fiskale, nuk përgjigjet. Ju tregojmë cilën dhe çfarë të provoni.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PËR KË ============ -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:28px">
+      <span class="eyebrow">Për kë është</span>
+      <h2>Ndërtuar për bizneset e vogla në Kosovë</h2>
+    </div>
+    <div class="segments">
+      <span class="segment">{{ icon('store') }} Markete</span>
+      <span class="segment">{{ icon('coffee') }} Kafene dhe restorante</span>
+      <span class="segment">{{ icon('pill') }} Barnatore</span>
+      <span class="segment">{{ icon('briefcase') }} Zyre</span>
+      <span class="segment">{{ icon('building') }} Biznese me disa lokacione</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h2>Shikojeni si funksionon, live</h2>
+        <p>Simuloni rënien e rrymës, të internetit ose të arkës fiskale dhe shihni lajmërimin në kohë reale.</p>
+      </div>
+      <a class="btn btn-white btn-lg" href="{{ url_for('dashboard') }}">Hap panelin demo {{ icon('arrow-right') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

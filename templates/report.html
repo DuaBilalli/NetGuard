@@ -1,0 +1,149 @@
+{% extends "app.html" %}
+{% block title %}Raporti mujor{% endblock %}
+{% block crumb %}Raporti mujor{% endblock %}
+
+{% block content %}
+{% set r = report %}
+<div class="page-head">
+  <div>
+    <h1>Raporti mujor</h1>
+    <p>{{ r.location.name }} · Periudha <span class="mono">{{ r.period }}</span> · Plani {{ r.location.plan_down|int }}/{{ r.location.plan_up|int }} Mbps</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="{{ url_for('report_isp', lokacioni=r.location.id) }}" target="_blank">{{ icon('file-text') }} Shiko raportin për ISP-në</a>
+    <a class="btn btn-primary" href="{{ url_for('report_isp', lokacioni=r.location.id, print=1) }}" target="_blank">{{ icon('download') }} Shkarko raportin për ISP-në (PDF)</a>
+  </div>
+</div>
+
+<!-- KPI -->
+<div class="grid kpis">
+  <div class="card kpi {{ 'is-ok' if r.uptime >= 99 }}">
+    <div class="kpi-label">{{ icon('activity') }} Uptime i internetit</div>
+    <div class="kpi-value num">{{ '%.2f'|format(r.uptime)|replace('.', ',') }}%</div>
+    <div class="kpi-sub">30 ditët e fundit</div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{{ icon('alert-triangle') }} Ndërprerje gjithsej</div>
+    <div class="kpi-value num">{{ r.total_outages }}</div>
+    <div class="kpi-sub">{{ r.counts.rryme }} rrymë · {{ r.counts.isp }} ISP · {{ r.counts.pajisje }} pajisje</div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{{ icon('wifi-off') }} Koha totale pa internet</div>
+    <div class="kpi-value">{{ r.internet_downtime }}</div>
+    <div class="kpi-sub">Rrymë + ISP · pajisjet: {{ r.device_downtime }}</div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{{ icon('clock') }} Ndërprerja më e gjatë</div>
+    <div class="kpi-value">{{ r.longest.duration if r.longest else '—' }}</div>
+    <div class="kpi-sub">{% if r.longest %}{{ r.longest.title }} · {{ r.longest.date }}{% endif %}</div>
+  </div>
+</div>
+
+<!-- Grafikët -->
+<div class="grid charts-grid">
+  <div class="card">
+    <div class="card-head"><h3>Ndërprerjet për ditë, sipas shkakut</h3><span class="sub">Numri i ngjarjeve</span></div>
+    <div class="card-body"><div class="chart-box"><canvas id="perDay" aria-label="Ndërprerjet për ditë"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Koha e humbur sipas shkakut</h3><span class="sub">Minuta</span></div>
+    <div class="card-body"><div class="chart-box"><canvas id="byCause" aria-label="Koha e humbur sipas shkakut"></canvas></div></div>
+  </div>
+</div>
+
+<!-- Ndarja sipas shkakut -->
+{% set max_min = [r.downtime_min.rryme, r.downtime_min.isp, r.downtime_min.pajisje, 1] | max %}
+<div class="grid cause-cards">
+  {% for key, color in [('rryme', 'var(--c-rryme)'), ('isp', 'var(--c-isp)'), ('pajisje', 'var(--c-pajisje)')] %}
+  <div class="card cause-card">
+    <span class="icon-box {{ key }}">{{ icon(r.causes[key].icon) }}</span>
+    <div style="flex:1">
+      <div class="label">{{ r.causes[key].label }}</div>
+      <b class="num">{{ r.counts[key] }}</b> <span class="muted small">ndërprerje · {{ r.downtime_fmt[key] }}</span>
+      <div class="bar-track"><div class="bar-fill" style="width: {{ (100 * r.downtime_min[key] / max_min)|round(1) }}%; background: {{ color }}"></div></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Ndërprerjet nga ISP-ja -->
+<div class="card">
+  <div class="card-head">
+    <h3>Ndërprerjet nga ISP-ja</h3>
+    <span class="sub">{{ r.isp_alerts|length }} ndërprerje · gjithsej {{ r.isp_downtime }}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Data</th><th>Fillimi</th><th>Mbarimi</th><th>Kohëzgjatja</th><th>Diagnoza</th></tr></thead>
+      <tbody>
+        {% for a in r.isp_alerts %}
+        <tr>
+          <td class="when">{{ a.date }}</td>
+          <td class="num">{{ a.start_hhmm }}</td>
+          <td class="num">{{ a.end_hhmm or 'aktive' }}</td>
+          <td><b>{{ a.duration }}</b></td>
+          <td class="small muted">Routeri online, pa sinjal nga ISP-ja</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted">Asnjë ndërprerje nga ISP-ja në këtë periudhë.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script id="report-data" type="application/json">{{ r|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script>
+  // Grafikët e raportit (Chart.js)
+  const r = JSON.parse(document.getElementById("report-data").textContent);
+  const colors = { rryme: "#d97706", isp: "#3757c9", pajisje: "#0e8fa8" };
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.color = "#6b7280";
+
+  new Chart(document.getElementById("perDay"), {
+    type: "bar",
+    data: {
+      labels: r.labels,
+      datasets: Object.keys(colors).map((key) => ({
+        label: r.causes[key].label,
+        data: r.series[key],
+        backgroundColor: colors[key],
+        borderRadius: 3,
+        maxBarThickness: 18,
+      })),
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom", labels: { usePointStyle: true, pointStyle: "rectRounded", boxWidth: 8 } } },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } },
+        y: { stacked: true, beginAtZero: true, grid: { color: "#eef0f3" }, ticks: { precision: 0 } },
+      },
+    },
+  });
+
+  new Chart(document.getElementById("byCause"), {
+    type: "doughnut",
+    data: {
+      labels: Object.keys(colors).map((k) => `${r.causes[k].label} (${r.downtime_fmt[k]})`),
+      datasets: [{
+        data: Object.keys(colors).map((k) => r.downtime_min[k]),
+        backgroundColor: Object.values(colors),
+        borderWidth: 2, borderColor: "#fff",
+      }],
+    },
+    options: {
+      maintainAspectRatio: false,
+      cutout: "66%",
+      plugins: {
+        legend: { position: "bottom", labels: { usePointStyle: true, pointStyle: "rectRounded", boxWidth: 8 } },
+        tooltip: { callbacks: { label: (ctx) => ` ${ctx.raw} minuta` } },
+      },
+    },
+  });
+</script>
+{% endblock %}

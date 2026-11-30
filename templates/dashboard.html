@@ -1,0 +1,113 @@
+{% extends "app.html" %}
+{% block title %}Paneli – {{ status.location.name }}{% endblock %}
+{% block crumb %}Paneli{% endblock %}
+
+{% block content %}
+{% set L = status.location %}
+<div id="dashboard" data-location="{{ L.id }}">
+
+  <div class="page-head">
+    <div>
+      <h1>{{ L.name }}{% if L.short_name not in L.name %}, {{ L.short_name }}{% endif %}</h1>
+      <p>
+        <span class="badge badge-brand">Paketa {{ L.package }}</span>&nbsp;
+        {{ icon('map-pin') }} {{ L.address }} &nbsp;·&nbsp; {{ icon('globe') }} {{ L.isp }}
+      </p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-secondary" href="{{ url_for('report', lokacioni=L.id) }}">{{ icon('bar-chart') }} Raporti mujor</a>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="grid kpis">
+    <div class="card kpi" id="kpi-internet">
+      <div class="kpi-label">{{ icon('wifi') }} Interneti</div>
+      <div class="kpi-value" id="internet-state">—</div>
+      <div class="kpi-sub" id="internet-sub">&nbsp;</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">{{ icon('gauge') }} Shpejtësia (shkarkim)</div>
+      <div class="kpi-value"><span class="num" id="speed-down">—</span><small>Mbps</small></div>
+      <div class="kpi-sub" id="speed-sub">&nbsp;</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">{{ icon('activity') }} Uptime, 30 ditët e fundit</div>
+      <div class="kpi-value num" id="uptime">—</div>
+      <div class="kpi-sub">Koha me internet funksional</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">{{ icon('server') }} Pajisjet online</div>
+      <div class="kpi-value num" id="device-count">—</div>
+      <div class="kpi-sub" id="device-sub">&nbsp;</div>
+    </div>
+  </div>
+
+  <!-- Diagnoza -->
+  <div class="card diagnosis" id="diagnosis">
+    <span class="icon-box" id="diag-icon"></span>
+    <div>
+      <div class="diag-label">Diagnoza e NetGuard</div>
+      <h3 id="diag-title">—</h3>
+      <p id="diag-text"></p>
+    </div>
+  </div>
+
+  <div class="grid dash-grid">
+    <div class="grid" style="gap:16px">
+      <!-- Grafiku i shpejtësisë -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Shpejtësia e internetit</h3>
+          <span class="sub">60 minutat e fundit · plani {{ status.internet.plan_down|int }}/{{ status.internet.plan_up|int }} Mbps</span>
+        </div>
+        <div class="card-body" style="padding-top:12px"><div class="chart-sm"><canvas id="speedChart" aria-label="Shpejtësia e internetit"></canvas></div></div>
+      </div>
+
+      <!-- Pajisjet -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Pajisjet e monitoruara</h3>
+          <span class="sub">
+            <span class="dot dot-ok"></span> Punon &nbsp;
+            <span class="dot dot-warning"></span> Paralajmërim &nbsp;
+            <span class="dot dot-critical"></span> Problem
+          </span>
+        </div>
+        <div class="device-grid" id="device-grid"></div>
+      </div>
+    </div>
+
+    <div class="grid" style="gap:16px">
+      <!-- Simulimi -->
+      <div class="card">
+        <div class="card-head"><h3>Simulo problem</h3><span class="badge badge-neutral">{{ icon('flask') }} Demo</span></div>
+        <div class="sim-list">
+          <button class="btn btn-secondary sim-btn" data-scenario="power">{{ icon('zap') }} Bie rryma</button>
+          <button class="btn btn-secondary sim-btn" data-scenario="isp">{{ icon('globe') }} Bie interneti (ISP)</button>
+          <button class="btn btn-secondary sim-btn" data-scenario="fiscal">{{ icon('receipt') }} Arka nuk komunikon</button>
+          <button class="btn btn-secondary sim-btn" data-scenario="camera">{{ icon('video') }} Kamera offline</button>
+          <button class="btn btn-success sim-btn" data-scenario="restore">{{ icon('check-circle') }} Rikthe gjendjen normale</button>
+          <p class="sim-hint">{{ icon('info') }} Butonat ndryshojnë vetëm të dhënat e simuluara. Asnjë mesazh real nuk dërgohet.</p>
+        </div>
+      </div>
+
+      <!-- Ngjarjet e fundit -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Ngjarjet e fundit</h3>
+          <a class="small" href="{{ url_for('alerts', lokacioni=L.id) }}">Të gjitha {{ icon('arrow-right') }}</a>
+        </div>
+        <ul class="event-list" id="event-list"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="initial-status" type="application/json">{{ status|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

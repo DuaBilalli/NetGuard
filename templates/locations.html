@@ -1,0 +1,77 @@
+{% extends "app.html" %}
+{% block title %}Lokacionet – {{ business.name }}{% endblock %}
+{% block crumb %}Lokacionet{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ business.name }}</h1>
+    <p><span class="badge badge-brand">Paketa {{ business.package }}</span>&nbsp; Një panel për të gjitha lokacionet e biznesit · {{ business.city }}</p>
+  </div>
+</div>
+
+<div class="grid stat-row" id="loc-summary" style="grid-template-columns: repeat(4, 1fr)"></div>
+<div class="grid loc-grid" id="loc-grid"></div>
+
+<p class="small muted" style="margin-top:18px; display:flex; gap:8px; align-items:center">
+  {{ icon('info') }} Hapni panelin e një lokacioni dhe simuloni një problem. Kjo faqe përditësohet automatikisht.
+</p>
+
+<script id="initial-overview" type="application/json">{{ overview|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Vizaton kartat e lokacioneve dhe i përditëson çdo 4 sekonda
+  const LEVEL = { ok: ["badge-ok", "Gjithçka në rregull"], warning: ["badge-warning", "Paralajmërim"], critical: ["badge-critical", "Problem aktiv"] };
+
+  function renderLocations(list) {
+    const devices = list.reduce((n, s) => n + s.devices.length, 0);
+    const problems = list.reduce((n, s) => n + s.open_alerts.length, 0);
+    const avgUptime = list.reduce((n, s) => n + s.uptime, 0) / list.length;
+    document.getElementById("loc-summary").innerHTML = `
+      <div class="card stat"><span>${icon("map-pin")} Lokacione</span><b class="num">${list.length}</b></div>
+      <div class="card stat"><span>${icon("server")} Pajisje të monitoruara</span><b class="num">${devices}</b></div>
+      <div class="card stat"><span>${icon("alert-triangle")} Probleme aktive</span><b class="num" style="color:${problems ? "var(--bad)" : "var(--ok)"}">${problems}</b></div>
+      <div class="card stat"><span>${icon("activity")} Uptime mesatar</span><b class="num">${fmtPct(avgUptime)}</b></div>`;
+
+    document.getElementById("loc-grid").innerHTML = list.map((s) => {
+      const net = s.internet;
+      const [badgeCls, badgeText] = LEVEL[s.overall];
+      const devs = s.devices.map((d) => `
+        <div class="dev-row" title="${esc(d.note || d.status_label)}">
+          ${icon(d.icon)} ${esc(d.name)} <span class="dot dot-${esc(d.status)}"></span>
+        </div>`).join("");
+      return `
+        <div class="card loc-card level-${esc(s.overall)}">
+          <div class="card-head">
+            <div>
+              <h3>${esc(s.location.name)}</h3>
+              <div class="sub">${icon("map-pin")} ${esc(s.location.address)}</div>
+            </div>
+            <span class="badge ${badgeCls}"><span class="status-dot"></span>${badgeText}</span>
+          </div>
+          <div class="loc-stats">
+            <div class="loc-stat"><span>Interneti</span><b style="color:${net.online ? "var(--ok)" : "var(--bad)"}">${net.online ? "Online" : "Offline"}</b></div>
+            <div class="loc-stat"><span>Shpejtësia</span><b class="num">${net.online ? net.speed_down.toFixed(0) + " Mbps" : "—"}</b></div>
+            <div class="loc-stat"><span>Uptime 30 ditë</span><b class="num">${fmtPct(s.uptime)}</b></div>
+          </div>
+          <div class="loc-diag">${icon(s.diagnosis.icon)} ${esc(s.diagnosis.title)}</div>
+          <div class="dev-list">${devs}</div>
+          <div class="loc-actions">
+            <a class="btn btn-primary btn-sm" href="/paneli?lokacioni=${s.location.id}">${icon("dashboard")} Hap panelin</a>
+            <a class="btn btn-secondary btn-sm" href="/raporti?lokacioni=${s.location.id}">${icon("bar-chart")} Raporti</a>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  renderLocations(JSON.parse(document.getElementById("initial-overview").textContent));
+  setInterval(async () => {
+    try {
+      const res = await fetch("/api/lokacionet");
+      renderLocations(await res.json());
+    } catch (e) { /* serveri mund të jetë ndalur */ }
+  }, 4000);
+</script>
+{% endblock %}
