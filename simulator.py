@@ -4,9 +4,11 @@ NetGuard – Simulatori
 
 Ky modul zëvendëson pajisjen reale NetGuard në këtë prototip.
 
-Në produkt real, një pajisje e vogël e instaluar te biznesi do të kontrollonte
-(ping/ARP/SNMP) routerin, arkën fiskale, POS-in, kamerat etj. dhe do t'i
-dërgonte rezultatet në server. Këtu NUK bëhet asnjë skanim i rrjetit:
+Në produkt real, NetGuard Box (një pllakë ESP32 me modem 4G LTE të integruar,
+p.sh. LilyGO T-A7670E, dhe bateri rezervë 18650) lidhet me rrjetin e biznesit
+përmes Wi-Fi dhe bën ping routerin, arkën fiskale, POS-in, kamerat etj. 4G
+përdoret vetëm gjatë ndërprerjeve për të raportuar në cloud, i cili pastaj
+dërgon lajmërimin Viber/SMS. Këtu NUK bëhet asnjë skanim i rrjetit:
 
   * gjendja e pajisjeve ruhet në SQLite dhe ndryshohet vetëm nga butonat
     "Simulo problem" (funksioni `simulate`);
@@ -147,8 +149,8 @@ def build_alert(cause, device, location_name, when):
             "device": "Të gjitha pajisjet", "severity": "critical", "title": "Ra rryma",
             "channel": "Viber + SMS",
             "message": (f"NetGuard: Ka rënë rryma në {location_name} ({hhmm}). "
-                        "Të gjitha pajisjet u fikën njëkohësisht. Mesazhi u dërgua nga "
-                        "bateria rezervë e NetGuard përmes 4G."),
+                        "Të gjitha pajisjet u fikën njëkohësisht. NetGuard Box e raportoi "
+                        "ndërprerjen përmes 4G, duke punuar me bateri rezervë."),
         }
     if cause == "isp":
         return {

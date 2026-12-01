@@ -12,7 +12,7 @@
 
 NetGuard është një shërbim me abonim mujor për biznese të vogla – markete, kafene, barnatore, zyre – që **nuk kanë staf IT**.
 
-Një pajisje e vogël e instaluar te biznesi kontrollon vazhdimisht:
+Një pajisje e vogël e instaluar te biznesi (**NetGuard Box**, shih më poshtë) kontrollon vazhdimisht:
 
 - lidhjen me internetin (online/offline, shpejtësia),
 - pajisjet kryesore: **routerin, arkën fiskale, POS-in, printerin, kamerat dhe kompjuterin**.
@@ -30,6 +30,16 @@ Shembull lajmërimi:
 > ⚠️ NetGuard: Ra interneti nga ISP-ja në Market Demo (14:32). Routeri juaj punon në rregull.
 
 Në fund të muajit, NetGuard gjeneron një **raport** me të gjitha ndërprerjet – përfshirë një raport të veçantë që pronari mund t'ia dërgojë **ISP-së** si dëshmi.
+
+---
+
+## 📦 Pajisja NetGuard Box
+
+- Në produktin real, NetGuard Box është një pllakë **ESP32** me **modem 4G LTE** të integruar (p.sh. LilyGO T-A7670E) dhe një **bateri rezervë 18650**.
+- Lidhet me rrjetin e biznesit përmes **Wi-Fi** dhe kontrollon lidhjen me internetin dhe pajisjet e monitoruara (router, arkë fiskale, POS, printer, kamera, kompjuter).
+- **4G përdoret vetëm gjatë ndërprerjeve** për të raportuar në cloud, i cili pastaj dërgon lajmërimin Viber/SMS. Kështu përdorimi i internetit mobil është minimal.
+- Falë baterisë, Box-i vazhdon të punojë edhe kur bie rryma, prandaj mund të dallojë nëse shkaku ishte **rënia e rrymës**, **ndërprerja nga ISP-ja** apo **problemi me një pajisje**.
+- **Në këtë prototip, Box-i dhe të gjitha të dhënat janë të simuluara.**
 
 ---
 
