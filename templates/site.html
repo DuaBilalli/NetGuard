@@ -12,7 +12,6 @@
       <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Ballina</a>
       <a href="{{ url_for('index') }}#si-funksionon">Si funksionon</a>
       <a href="{{ url_for('packages') }}" class="{{ 'active' if request.endpoint == 'packages' }}">Paketat</a>
-      <a href="{{ url_for('locations') }}">Shumë lokacione</a>
       <a class="btn btn-primary btn-sm" href="{{ url_for('dashboard') }}">Shiko demo {{ icon('arrow-right') }}</a>
     </nav>
   </div>
